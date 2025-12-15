@@ -9,26 +9,12 @@ struct vec2
   
   vec2() = default;
   ~vec2() = default;
-  
-  vec2(T x, T y):
-    x(x), y(y)
-  {}
+  vec2(const vec2<T>&) = default;
+  vec2(vec2<T>&&) = default;
+  vec2& operator=(const vec2<T>&) = default;
+  vec2& operator=(vec2<T>&&) = default;
 
-  vec2(const vec2<T>& other):
-    x(other.x), y(other.y)
-  {}
-
-  vec2(vec2<T>&& other):
-    x(std::move(other.x)), y(std::move(other.y))
-  {}
-
-  vec2& operator=(const vec2& other)
-  { 
-    x = other.x;
-    y = other.y;
-
-    return *this;
-  }
+  vec2(T x, T y): x(x), y(y) {}
 
   template<typename U>
   explicit vec2<T>(const vec2<U>& other):
@@ -70,6 +56,11 @@ struct vec2
   constexpr vec2<T> normal() const
   {
     return vec2<T>(-y, x);
+  }
+
+  constexpr T operator^(vec2<T> other) const
+  {
+    return x * other.y - y * other.x;
   }
 };
 

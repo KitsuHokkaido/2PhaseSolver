@@ -1,3 +1,5 @@
+#pragma once
+
 #include <array>
 #include <optional>
 #include <string>
@@ -18,10 +20,13 @@ class Mesh
     ~Mesh();
     
   public:
-    const std::pair<vec2<float>, vec2<float>> get_intersection_points(int x, int y) const;
-    const vec2<int> get_domain_size() const;
+    const std::optional<std::pair<vec2<float>, vec2<float>>> get_intersection_points(int x, int y) const;
+    const vec2<int> get_nb_cells() const;
     const vec2<float> get_cell_size() const;
     void export_to_vtk(const std::string& filename);
+    const vec2<float> get_circle_center() const;
+    const float get_circle_radius() const;
+    const vec2<float> get_origin() const;
 
   private:
     void generate_intersection_pt();

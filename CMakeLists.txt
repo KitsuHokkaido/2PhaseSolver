@@ -7,6 +7,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 set(SOURCES 
   src/mesh.cpp
+  src/solver.cpp 
+  src/cell.cpp
 )
 
 add_executable(solver ${SOURCES} src/main.cpp)
