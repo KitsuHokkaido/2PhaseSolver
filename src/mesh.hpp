@@ -13,7 +13,7 @@ class Mesh
     vec2<float> cell_size, center_circle, origin;
     float radius;
 
-    std::array<std::array<std::optional<std::pair<vec2<float>, vec2<float>>>, 44>, 44> grid_intersection;
+    std::array<std::array<std::optional<std::pair<vec2<float>, vec2<float>>>, 40>, 40> grid_intersection;
 
   public:
     Mesh(vec2<float> origin, vec2<int> domain_size, vec2<float> cell_size, vec2<float> center_circle, float radius);

@@ -29,7 +29,7 @@ struct BoundaryCondition
 
 class Solver
 {
-  using Grid = std::array<std::array<Cell, 44>, 44>;
+  using Grid = std::array<std::array<Cell, 40>, 40>;
   private:
     Grid grid;
     const Mesh& mesh;

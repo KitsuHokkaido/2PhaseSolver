@@ -9,11 +9,12 @@ Cell::Cell(vec2<int> centroid, const Mesh& mesh, const InitialCondition& ic):
   fluid_phase(Phase::PhaseType::FLUID, ic.T_fluid, ic.kappa_fluid), 
   velocity(ic.velocity)
 {
+  vec2<float> origin = mesh.get_origin();
   corners = {
-    vec2<float>((centroid.x - 0.5) * dim.x, (centroid.y + 0.5) * dim.y) + mesh.get_origin(), 
-    vec2<float>((centroid.x + 0.5) * dim.x, (centroid.y + 0.5) * dim.y) + mesh.get_origin(), 
-    vec2<float>((centroid.x + 0.5) * dim.x, (centroid.y - 0.5) * dim.y) + mesh.get_origin(), 
-    vec2<float>((centroid.x - 0.5) * dim.x, (centroid.y - 0.5) * dim.y) + mesh.get_origin() 
+    vec2<float>((centroid.x - 0.5) * dim.x, (centroid.y + 0.5) * dim.y) + origin, 
+    vec2<float>((centroid.x + 0.5) * dim.x, (centroid.y + 0.5) * dim.y) + origin, 
+    vec2<float>((centroid.x + 0.5) * dim.x, (centroid.y - 0.5) * dim.y) + origin, 
+    vec2<float>((centroid.x - 0.5) * dim.x, (centroid.y - 0.5) * dim.y) + origin 
   };
 
   generate_faces_by_phase(mesh);
@@ -43,7 +44,8 @@ void Cell::generate_faces_by_phase(const Mesh& mesh)
 
     for(int i = 0; i < NB_FACE_CART; ++i)
     {
-      current_phase->faces.emplace_back(Face({corners[i], corners[i+1]}, vec2<float>(normals[i])));
+      int i_cycle = (i + 1) % NB_FACE_CART;
+      current_phase->faces.emplace_back(Face({corners[i], corners[i_cycle]}, vec2<float>(normals[i])));
     }
     
     current_phase->active = true;
@@ -108,16 +110,16 @@ void Cell::compute(const Grid& former_grid, float delta_t)
 {
   if (air_phase.active)
   {
-    air_phase.T = former_grid[centroid.x][centroid.y].get_temperature(Phase::PhaseType::AIR) 
-      + delta_t / air_phase.V 
+    air_phase.T = former_grid[centroid.y][centroid.x].get_temperature(Phase::PhaseType::AIR) 
+      + (delta_t / air_phase.V) 
       * (air_phase.kappa * compute_diffusive_term(air_phase, former_grid) - compute_convective_term(air_phase, former_grid));
   }
 
   if (fluid_phase.active)
   {
-  fluid_phase.T = former_grid[centroid.x][centroid.y].get_temperature(Phase::PhaseType::FLUID) 
-    + delta_t / fluid_phase.V
-    * (fluid_phase.kappa * compute_diffusive_term(fluid_phase, former_grid) - compute_convective_term(fluid_phase, former_grid)); 
+    fluid_phase.T = former_grid[centroid.y][centroid.x].get_temperature(Phase::PhaseType::FLUID) 
+      + (delta_t / fluid_phase.V)
+      * (fluid_phase.kappa * compute_diffusive_term(fluid_phase, former_grid) - compute_convective_term(fluid_phase, former_grid));  
   }
 }
 
@@ -129,7 +131,7 @@ float Cell::compute_diffusive_term(Phase& phase, const Grid& former_grid)
   {
     vec2<int> pos_neighbourg = vec2<int>(centroid.x + face.normal.x, centroid.y + face.normal.y);
 
-    const Cell& cell_neighbourg = former_grid[pos_neighbourg.x][pos_neighbourg.y];
+    const Cell& cell_neighbourg = former_grid[pos_neighbourg.y][pos_neighbourg.x];
     
     float d = vec2<float>(cell_neighbourg.get_barycenter(phase.type) - phase.barycenter).length(); 
     
@@ -149,12 +151,12 @@ float Cell::compute_convective_term(Phase& phase, const Grid& former_grid)
   {
     vec2<int> pos_neighbourg = vec2<int>(centroid.x + face.normal.x, centroid.y + face.normal.y);
 
-    const Cell& cell_neighbourg = former_grid[pos_neighbourg.x][pos_neighbourg.y];
-    
-    vec2<float> Tv_neighbourg = cell_neighbourg.get_temperature(phase.type) * cell_neighbourg.get_velocity();
-    float Tv_f = (phase.T * velocity + Tv_neighbourg) * face.normal / 2;
+    const Cell& cell_neighbourg = former_grid[pos_neighbourg.y][pos_neighbourg.x];
 
-    conv_term += Tv_f * face.surface;
+    float face_flux = velocity * face.normal * face.surface;
+    
+    float Tf_upwind = (face_flux > 0) ? phase.T : cell_neighbourg.get_temperature(phase.type);
+    conv_term += Tf_upwind * face_flux;
   }
 
   return conv_term;

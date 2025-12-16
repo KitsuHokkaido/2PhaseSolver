@@ -26,7 +26,7 @@ struct Face
   Face& operator=(Face&&) = default;
  
   Face(std::array<vec2<float>, 2> nodes, vec2<float> normal):
-    normal(std::move(normal))
+    normal(normal)
   {
     surface = vec2<float>(nodes[0] - nodes[1]).length();
   }
@@ -60,7 +60,7 @@ struct Phase
 
 class Cell 
 {
-  using Grid = std::array<std::array<Cell, 44>, 44>;
+  using Grid = std::array<std::array<Cell, 40>, 40>;
 
   private:
     static constexpr uint8_t NB_FACE_CART = 4;

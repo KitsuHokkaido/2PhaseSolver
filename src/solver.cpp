@@ -18,7 +18,7 @@ Solver::Grid Solver::generate_topological_cells(const Mesh& mesh, const InitialC
   {
     for(int y = 0; y < mesh.get_nb_cells().y; ++y)
     {
-      grid[x][y] = std::move(Cell(vec2<int>(x, y), mesh, ic));
+      grid[x][y] = std::move(Cell(vec2<int>(y, x), mesh, ic));
     }
   }
   return grid;
@@ -121,7 +121,7 @@ void Solver::create_env_export()
 void Solver::export_timestep_data(int step)
 {
   std::ostringstream filename;
-  filename << "output/steps/step_" << std::setfill('0') << std::setw(4) << step << ".vts";
+  filename << "output/steps/step_" << std::setfill('0') << std::setw(6) << step << ".vts";
 
   std::ofstream file(filename.str());
     
@@ -209,7 +209,7 @@ void Solver::export_pvd_series(const std::string& series_name, int nb_step, int 
     double time = step * dt;
     pvd << "    <DataSet timestep=\"" << time 
         << "\" group=\"\" part=\"0\" "
-        << "file=\"steps/step_" << std::setfill('0') << std::setw(4) 
+        << "file=\"steps/step_" << std::setfill('0') << std::setw(6) 
         << step << ".vts\"/>\n";
   }
   
