@@ -1,6 +1,7 @@
 #include "mesh.hpp"
 
 #include <cmath>
+#include <stdexcept>
 #include <utility>
 #include <iostream>
 #include <fstream>
@@ -13,7 +14,7 @@ Mesh::Mesh(vec2<float> origin, vec2<int> domain_size, vec2<float> cell_size, vec
   origin(origin + cell_size*0.5), domain_size(domain_size), cell_size(cell_size), center_circle(center_circle), radius(radius)
 {
   nb_cells = vec2<int>(domain_size.x / cell_size.x, domain_size.y / cell_size.y);
-  //generate_intersection_pt();
+  generate_intersection_pt();
 }
 
 Mesh::~Mesh()
@@ -25,9 +26,7 @@ void Mesh::generate_intersection_pt()
   {
     for (int y = 0; y < nb_cells.y; ++y)
     {
-      grid_intersection[x][y] = get_point_intersection_cell(x, y);
-      if (get_point_intersection_cell(x, y).has_value())
-        std::cout<<"x : "<<x<<", y : "<<y<<"\n"; 
+      grid_intersection[x][y] = get_point_intersection_cell(y, x);
     }
   }
 }
@@ -62,8 +61,7 @@ std::optional<std::pair<vec2<float>, vec2<float>>> Mesh::get_point_intersection_
       i++;
       if (i > 2)
       {
-        std::cerr << "Can't have more than 1 interface by cell\n";
-        break;
+        throw std::runtime_error("Can't have more than 1 interface by cell, nb pt intersections > 2 !\n");
       }
     }
   }
@@ -161,8 +159,6 @@ void Mesh::export_circle_mesh(const std::string& filename)
       if (grid_intersection[i][j]) 
       {
         auto [pt1, pt2] = grid_intersection[i][j].value();
-        std::cout << "[PT1] x : " << pt1.x << ", y : "<< pt1.y << "\n";
-        std::cout << "[PT2] x : " << pt2.x << ", y : "<< pt2.y << "\n";
         
         int id1 = points.size();
         points.push_back(pt1);

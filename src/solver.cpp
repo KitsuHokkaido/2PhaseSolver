@@ -9,10 +9,15 @@ Solver::Solver(const Mesh& mesh, const BoundaryCondition& bc, const InitialCondi
   output(fs::path("output")), output_step(fs::path("output") / "steps")
 {
   set_boundary_conditions(bc);
+
+  //create_env_export();
+  //export_timestep_data(0);
+  //export_pvd_series("test", 1, 1, 1);
 }
 
 Solver::Grid Solver::generate_topological_cells(const Mesh& mesh, const InitialCondition& ic)
 {
+
   Solver::Grid grid;
   for(int x = 0; x < mesh.get_nb_cells().x; ++x)
   {
@@ -21,6 +26,7 @@ Solver::Grid Solver::generate_topological_cells(const Mesh& mesh, const InitialC
       grid[x][y] = std::move(Cell(vec2<int>(y, x), mesh, ic));
     }
   }
+
   return grid;
 }
 
@@ -67,8 +73,8 @@ void Solver::run(float T, float delta_t, int write_step, const std::string& file
 
   for (unsigned int step = 0; step < N_step; ++step)
   {
-    //std::cout << "Step " << step << " :\n";
-    //std::cout << "¯¯¯¯¯¯¯¯\n";
+    std::cout << "Step " << step << " :\n";
+    std::cout << "¯¯¯¯¯¯¯¯¯\n";
 
     set_boundary_conditions(bc);
     
@@ -85,7 +91,7 @@ void Solver::run(float T, float delta_t, int write_step, const std::string& file
     if (step % write_step == 0)
     {
       std::cout << "Writing datas... \n";
-      export_timestep_data(step);
+      export_timestep_data(step + write_step);
     }
   }
 
