@@ -1,5 +1,6 @@
 #include "solver.hpp"
 
+#include <filesystem>
 #include <string>
 #include <fstream>
 #include <iostream>
@@ -9,21 +10,16 @@ Solver::Solver(const Mesh& mesh, const BoundaryCondition& bc, const InitialCondi
   output(fs::path("output")), output_step(fs::path("output") / "steps")
 {
   set_boundary_conditions(bc);
-
-  //create_env_export();
-  //export_timestep_data(0);
-  //export_pvd_series("test", 1, 1, 1);
 }
 
-Solver::Grid Solver::generate_topological_cells(const Mesh& mesh, const InitialCondition& ic)
+Grid2D<Cell> Solver::generate_topological_cells(const Mesh& mesh, const InitialCondition& ic)
 {
-
-  Solver::Grid grid;
+  Grid2D<Cell> grid(mesh.get_nb_cells().x, mesh.get_nb_cells().y);
   for(int x = 0; x < mesh.get_nb_cells().x; ++x)
   {
     for(int y = 0; y < mesh.get_nb_cells().y; ++y)
     {
-      grid[x][y] = std::move(Cell(vec2<int>(y, x), mesh, ic));
+      grid(x, y) = std::move(Cell(vec2i(x, y), mesh, ic));
     }
   }
 
@@ -35,30 +31,29 @@ void Solver::set_boundary_conditions(const BoundaryCondition& bc)
   //LEFT
   for (int i = 0; i < mesh.get_nb_cells().y; ++i)
   {
-    grid[i][0].set_temperature(0, bc.left.value);
+    grid(0, i).set_temperature(0, bc.left.value);
   }
 
   //RIGHT
   for (int i = 0; i < mesh.get_nb_cells().y; ++i)
   {
-    grid[i][mesh.get_nb_cells().x - 1].set_temperature(0, bc.right.value);
+    grid(mesh.get_nb_cells().x - 1, i).set_temperature(0, bc.right.value);
   }
 
   //TOP
   for (int i = 0; i < mesh.get_nb_cells().x; ++i)
   {
-    grid[0][i].set_temperature(0, bc.top.value);
+    grid(i, 0).set_temperature(0, bc.top.value);
   }
 
   //BOTTOM
   for (int i = 0; i < mesh.get_nb_cells().x; ++i)
   {
-    grid[mesh.get_nb_cells().y - 1][i].set_temperature(0, bc.bottom.value);
+    grid(i, mesh.get_nb_cells().y - 1).set_temperature(0, bc.bottom.value);
   }
-
 }
 
-void Solver::run(float T, float delta_t, int write_step, const std::string& filename)
+void Solver::run(double T, double delta_t, int write_step, const std::string& filename)
 {
   std::cout << "Starting computing...\n";
 
@@ -67,26 +62,34 @@ void Solver::run(float T, float delta_t, int write_step, const std::string& file
   std::cout << "Done !\n";
   
   int N_step = T / delta_t;
+  
+  using Step = void (Cell::*)(const Grid2D<Cell>&, double);
+  std::array<Step, 4> compute_steps = {
+    &Cell::compute_convection, 
+    &Cell::compute_convection_correction, 
+    &Cell::compute_diffusion, 
+    &Cell::compute_diffusion_correction
+  }; 
 
-  Grid current_grid(grid);
-  export_timestep_data(0);
+  Grid2D<Cell> current_grid(grid);
+  export_timestep_data(0); 
 
   for (unsigned int step = 0; step < N_step; ++step)
   {
     std::cout << "Step " << step << " :\n";
-    std::cout << "¯¯¯¯¯¯¯¯¯\n";
+    std::cout << "¯¯¯¯¯¯¯¯¯\n"; 
 
     set_boundary_conditions(bc);
-    
-    for(unsigned int i = 1; i < grid.size() - 1; ++i)
-    {
-      for(unsigned int j = 1; j < grid.size() - 1; ++j)
-      {
-        current_grid[i][j].compute(grid, delta_t);
-      }
-    }
 
-    grid = current_grid;
+    for(auto compute_step: compute_steps)
+    {
+      for (size_t y = 1; y < grid.size_y() - 1; ++y)
+      {
+        for (size_t x = 1; x < grid.size_x() - 1; ++x)
+          (current_grid(x, y).*compute_step)(grid, delta_t);
+      }
+      grid.swap(current_grid);
+    }
 
     if (step % write_step == 0)
     {
@@ -109,10 +112,10 @@ void Solver::create_env_export()
     if(!fs::exists(output))
       fs::create_directories(output);
 
-    if(!fs::exists(output_step))
-    {
-      fs::create_directories(output_step);
-    }
+    if(fs::exists(output_step))
+      fs::remove_all(output_step);
+      
+    fs::create_directories(output_step);
   }
   catch (const fs::filesystem_error& e) 
   {
@@ -142,14 +145,14 @@ void Solver::export_timestep_data(int step)
   
   // ===== GÉOMÉTRIE (points) =====
   file << "      <Points>\n";
-  file << "        <DataArray type=\"Float32\" NumberOfComponents=\"3\" format=\"ascii\">\n";
+  file << "        <DataArray type=\"Float64\" NumberOfComponents=\"3\" format=\"ascii\">\n";
   
   for (int j = 0; j <= mesh.get_nb_cells().y; ++j) 
   {
     for (int i = 0; i <= mesh.get_nb_cells().x; ++i) 
     {
-      float x = i * mesh.get_cell_size().x;
-      float y = j * mesh.get_cell_size().y;
+      double x = i * mesh.get_cell_size().x;
+      double y = j * mesh.get_cell_size().y;
       file << x << " " << y << " 0.0 \n";
     }
   }
@@ -160,34 +163,34 @@ void Solver::export_timestep_data(int step)
   file << "      <CellData>\n";
   
   // Température phase fluide
-  file << "        <DataArray type=\"Float32\" Name=\"temperature_fluid\" format=\"ascii\">\n";
-  for (int j = 0; j < grid.size(); ++j) 
+  file << "        <DataArray type=\"Float64\" Name=\"temperature_fluid\" format=\"ascii\">\n";
+  for (int j = 0; j < grid.size_y(); ++j) 
   {
-    for (int i = 0; i < grid.size(); ++i) 
+    for (int i = 0; i < grid.size_x(); ++i) 
     {
-      file << grid[j][i].get_temperature(Phase::PhaseType::FLUID) << " ";
+      file << grid(i, j).get_temperature(Phase::PhaseType::FLUID) << " ";
     }
     file << "\n";
   }
   file << "\n        </DataArray>\n";
   
   // Température phase air
-  file << "        <DataArray type=\"Float32\" Name=\"temperature_air\" format=\"ascii\">\n";
-  for (int j = 0; j < grid.size(); ++j) {
-    for (int i = 0; i < grid.size(); ++i) {
-      file << grid[j][i].get_temperature(Phase::PhaseType::AIR) << " ";
+  file << "        <DataArray type=\"Float64\" Name=\"temperature_air\" format=\"ascii\">\n";
+  for (int j = 0; j < grid.size_y(); ++j) {
+    for (int i = 0; i < grid.size_x(); ++i) {
+      file << grid(i, j).get_temperature(Phase::PhaseType::AIR) << " ";
     }
     file << "\n";
   }
   file << "\n        </DataArray>\n";
 
   // Vitesse
-  file << "        <DataArray type=\"Float32\" Name=\"velocity\" NumberOfComponents=\"3\" format=\"ascii\">\n";
+  file << "        <DataArray type=\"Float64\" Name=\"velocity\" NumberOfComponents=\"3\" format=\"ascii\">\n";
   for (int j = 0; j < mesh.get_nb_cells().y; ++j) 
   {
     for (int i = 0; i < mesh.get_nb_cells().x; ++i) 
     {
-      vec2<float> vel = grid[j][i].get_velocity();
+      vec2d vel = grid(i, j).get_velocity();
       file << vel.x << " " << vel.y << " 0.0  \n";
     }
   }
@@ -201,7 +204,7 @@ void Solver::export_timestep_data(int step)
   file.close();
 }
 
-void Solver::export_pvd_series(const std::string& series_name, int nb_step, int write_step, float dt)
+void Solver::export_pvd_series(const std::string& series_name, int nb_step, int write_step, double dt)
 {
 
   std::ofstream pvd(output / (series_name + ".pvd"));

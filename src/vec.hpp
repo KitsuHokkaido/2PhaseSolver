@@ -1,8 +1,12 @@
 #pragma once
 
 #include <cmath>
+#include <type_traits>
 
 template<typename T>
+concept Arithmetic = std::is_arithmetic_v<T>;
+
+template<Arithmetic T>
 struct vec2
 {
   T x, y;
@@ -14,9 +18,9 @@ struct vec2
   vec2& operator=(const vec2<T>&) = default;
   vec2& operator=(vec2<T>&&) = default;
 
-  vec2(T x, T y): x(x), y(y) {}
+  constexpr vec2(T x, T y): x(x), y(y) {}
 
-  template<typename U>
+  template<Arithmetic U>
   explicit vec2<T>(const vec2<U>& other):
     x(static_cast<T>(other.x)), y(static_cast<T>(other.y))
   {}
@@ -72,14 +76,18 @@ struct vec2
   }
 };
 
-template<typename T>
+template<Arithmetic T>
 vec2<T> operator*(T scalar, const vec2<T>& other)
 {
   return other * scalar;
 }
 
-template<typename T>
+template<Arithmetic T>
 bool operator==(const vec2<T>& vec1, const vec2<T>& vec2)
 {
   return vec1.x == vec2.x && vec1.y == vec2.y;
 }
+
+using vec2f = vec2<float>; 
+using vec2d = vec2<double>;
+using vec2i = vec2<int>;

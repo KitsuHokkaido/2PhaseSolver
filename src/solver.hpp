@@ -1,6 +1,5 @@
 #pragma once
 
-#include <array>
 #include <string>
 #include <filesystem>
 
@@ -8,14 +7,15 @@ namespace fs = std::filesystem;
 
 #include "cell.hpp"
 #include "mesh.hpp"
+#include "grid.hpp"
 
 struct Side 
 {
   enum class Type {Dirichlet, Neuman};
   Type type;
-  float value;
+  double value;
 
-  Side(Type type, float value):
+  Side(Type type, double value):
     type(type), value(value)
   {}
 };
@@ -29,9 +29,8 @@ struct BoundaryCondition
 
 class Solver
 {
-  using Grid = std::array<std::array<Cell, 40>, 40>;
   private:
-    Grid grid;
+    Grid2D<Cell> grid;
     const Mesh& mesh;
     const BoundaryCondition& bc;
     fs::path output, output_step;
@@ -42,13 +41,13 @@ class Solver
 
   public:
     void set_configuration();
-    void run(float T, float delta_t, int write_step, const std::string& filename);
+    void run(double T, double delta_t, int write_step, const std::string& filename);
 
   private:
-    Grid generate_topological_cells(const Mesh& mesh, const InitialCondition& ic);
+    Grid2D<Cell> generate_topological_cells(const Mesh& mesh, const InitialCondition& ic);
     void set_boundary_conditions(const BoundaryCondition& bc);
    
     void create_env_export();
     void export_timestep_data(int step);
-    void export_pvd_series(const std::string& series_name, int nb_step, int write_step, float dt);
+    void export_pvd_series(const std::string& series_name, int nb_step, int write_step, double dt);
 };

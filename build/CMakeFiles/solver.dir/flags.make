@@ -6,5 +6,5 @@ CXX_DEFINES =
 
 CXX_INCLUDES = 
 
-CXX_FLAGS = -std=gnu++17
+CXX_FLAGS = -O0 -g -Wall -Wextra -Wconversion -Wdouble-promotion -fsanitize=address,undefined -std=gnu++20
 

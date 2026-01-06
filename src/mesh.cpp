@@ -1,5 +1,6 @@
 #include "mesh.hpp"
 
+#include <array>
 #include <cmath>
 #include <stdexcept>
 #include <utility>
@@ -10,11 +11,14 @@
 
 namespace fs = std::filesystem;
 
-Mesh::Mesh(vec2<float> origin, vec2<int> domain_size, vec2<float> cell_size, vec2<float> center_circle, float radius):
-  origin(origin + cell_size*0.5), domain_size(domain_size), cell_size(cell_size), center_circle(center_circle), radius(radius)
+Mesh::Mesh(vec2d origin, vec2i domain_size, vec2d cell_size, vec2d center_circle, double radius):
+  domain_size(domain_size), cell_size(cell_size), center_circle(center_circle), origin(origin + cell_size*0.5), radius(radius),
+  grid_intersection(domain_size.x / cell_size.x, domain_size.y / cell_size.y)
 {
-  nb_cells = vec2<int>(domain_size.x / cell_size.x, domain_size.y / cell_size.y);
-  generate_intersection_pt();
+  nb_cells = vec2i(grid_intersection.size_x(), grid_intersection.size_y());
+  
+  if(radius != 0)
+    generate_intersection_pt();
 }
 
 Mesh::~Mesh()
@@ -26,29 +30,29 @@ void Mesh::generate_intersection_pt()
   {
     for (int y = 0; y < nb_cells.y; ++y)
     {
-      grid_intersection[x][y] = get_point_intersection_cell(y, x);
+      grid_intersection(x, y) = get_point_intersection_cell(x, y);
     }
   }
 }
 
 
-std::optional<std::pair<vec2<float>, vec2<float>>> Mesh::get_point_intersection_cell(int x, int y)
+std::optional<std::pair<vec2d, vec2d>> Mesh::get_point_intersection_cell(int x, int y)
 {
-  std::array<vec2<float>, 4> corners = {
-    origin + vec2<float>((x - 0.5) * cell_size.x, (y + 0.5) * cell_size.y), 
-    origin + vec2<float>((x + 0.5) * cell_size.x, (y + 0.5) * cell_size.y), 
-    origin + vec2<float>((x + 0.5) * cell_size.x, (y - 0.5) * cell_size.y), 
-    origin + vec2<float>((x - 0.5) * cell_size.x, (y - 0.5) * cell_size.y) 
-  };
+  std::array<vec2d, 4> corners = {{
+    origin + vec2d((x - 0.5) * cell_size.x, (y + 0.5) * cell_size.y), 
+    origin + vec2d((x + 0.5) * cell_size.x, (y + 0.5) * cell_size.y), 
+    origin + vec2d((x + 0.5) * cell_size.x, (y - 0.5) * cell_size.y), 
+    origin + vec2d((x - 0.5) * cell_size.x, (y - 0.5) * cell_size.y) 
+  }};
 
-  std::array<std::pair<vec2<float>, vec2<float>>, 4> faces = {
-    std::make_pair(corners[0], corners[1]), 
-    std::make_pair(corners[1], corners[2]), 
-    std::make_pair(corners[2], corners[3]), 
-    std::make_pair(corners[3], corners[0]), 
-  };
+  std::array<std::pair<vec2d, vec2d>, 4> faces = {{
+    {corners[0], corners[1]}, 
+    {corners[1], corners[2]}, 
+    {corners[2], corners[3]}, 
+    {corners[3], corners[0]}, 
+  }};
 
-  std::array<vec2<float>, 2> pts_intersect;
+  std::array<vec2d, 2> pts_intersect;
   int i = 0;
 
   for (const auto& face: faces)
@@ -70,27 +74,27 @@ std::optional<std::pair<vec2<float>, vec2<float>>> Mesh::get_point_intersection_
     return {};
   }
 
-  return std::pair<vec2<float>, vec2<float>>(pts_intersect[0], pts_intersect[1]);
+  return std::pair<vec2d, vec2d>(pts_intersect[0], pts_intersect[1]);
 }
 
-std::optional<vec2<float>> Mesh::pt_intersected_by_circle(vec2<float> pt1, vec2<float> pt2)
+std::optional<vec2d> Mesh::pt_intersected_by_circle(vec2d pt1, vec2d pt2)
 {
-  vec2<float> f = pt1 - center_circle;
-  vec2<float> d = pt2 - pt1;
+  vec2d f = pt1 - center_circle;
+  vec2d d = pt2 - pt1;
 
-  float a = d*d;
-  float b = 2.f * (f*d);
-  float c = f*f - radius * radius;
+  double a = d*d;
+  double b = 2 * (f*d);
+  double c = f*f - radius * radius;
 
-  float discriminant = b*b - 4*a*c;
+  double discriminant = b*b - 4*a*c;
 
   if (discriminant < 0)
   {
     return {};
   }
 
-  float t1 = (-b + std::sqrt(discriminant)) / (2 * a); 
-  float t2 = (-b - std::sqrt(discriminant)) / (2 * a);
+  double t1 = (-b + std::sqrt(discriminant)) / (2 * a); 
+  double t2 = (-b - std::sqrt(discriminant)) / (2 * a);
 
   if (t1 >= 0 && t1 <= 1)
   {
@@ -123,14 +127,14 @@ void Mesh::export_to_vtk(const std::string& filename)
   file << "DIMENSIONS " << nb_cells.x + 1 << " " << nb_cells.y + 1 << " 1\n\n"; 
 
   int total_points = (nb_cells.x + 1) * (nb_cells.y + 1);
-  file << "POINTS " << total_points << " float\n";
+  file << "POINTS " << total_points << " double\n";
 
   for (int j = 0; j <= nb_cells.y; ++j) 
   {
     for (int i = 0; i <= nb_cells.x; ++i) 
     {
-        float x = i * cell_size.x;
-        float y = j * cell_size.y;
+        double x = i * cell_size.x;
+        double y = j * cell_size.y;
         file << x << " " << y << " 0.0\n";
     }
   }
@@ -149,16 +153,16 @@ void Mesh::export_circle_mesh(const std::string& filename)
   file << "ASCII\n";
   file << "DATASET POLYDATA\n\n";
 
-  std::vector<vec2<float>> points;
+  std::vector<vec2d> points;
   std::vector<std::pair<int, int>> segments;
     
   for (int i = 0; i < nb_cells.x; ++i) 
   {
     for (int j = 0; j < nb_cells.y; ++j) 
     {
-      if (grid_intersection[i][j]) 
+      if (grid_intersection(i, j)) 
       {
-        auto [pt1, pt2] = grid_intersection[i][j].value();
+        auto [pt1, pt2] = grid_intersection(i, j).value();
         
         int id1 = points.size();
         points.push_back(pt1);
@@ -171,7 +175,7 @@ void Mesh::export_circle_mesh(const std::string& filename)
     }
   }
     
-  file << "POINTS " << points.size() << " float\n";
+  file << "POINTS " << points.size() << " double\n";
   for (const auto& pt : points) 
   {
     file << pt.x << " " << pt.y << " 0.0\n";
@@ -187,31 +191,31 @@ void Mesh::export_circle_mesh(const std::string& filename)
   file.close();
 }
 
-const std::optional<std::pair<vec2<float>, vec2<float>>> Mesh::get_intersection_points(int x, int y) const
+const std::optional<std::pair<vec2d, vec2d>> Mesh::get_intersection_points(int x, int y) const
 {
-  return grid_intersection[x][y];
+  return grid_intersection(x, y);
 }
 
-const vec2<int> Mesh::get_nb_cells() const
+const vec2i Mesh::get_nb_cells() const
 {
   return nb_cells;
 }
-const vec2<float> Mesh::get_cell_size() const
+const vec2d Mesh::get_cell_size() const
 {
   return cell_size;
 }
 
-const vec2<float> Mesh::get_circle_center() const
+const vec2d Mesh::get_circle_center() const
 {
   return center_circle;
 }
 
-const float Mesh::get_circle_radius() const
+double Mesh::get_circle_radius() const
 {
   return radius;
 }
 
-const vec2<float> Mesh::get_origin() const
+const vec2d Mesh::get_origin() const
 {
   return origin;
 }
