@@ -1,1 +1,0 @@
-/usr/bin/c++ -O0 -g -Wall -Wextra -Wconversion -Wdouble-promotion -fsanitize=address,undefined CMakeFiles/solver.dir/src/mesh.cpp.o CMakeFiles/solver.dir/src/solver.cpp.o CMakeFiles/solver.dir/src/cell.cpp.o CMakeFiles/solver.dir/src/main.cpp.o -o "/home/david/Bureau/M2-MSME/Cours/Projet Thermique/project/bin/solver" 
