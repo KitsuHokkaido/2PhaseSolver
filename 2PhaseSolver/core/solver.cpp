@@ -5,12 +5,12 @@
 #include <iostream>
 #include <string>
 
-Solver::Solver(const Mesh& mesh, const BoundaryCondition& bc, const InitialCondition& ic)
+Solver::Solver(const Mesh& mesh, const BoundaryCondition& bc, const InitialCondition& ic, const std::string& output_dir)
     : grid(std::move(generate_topological_cells(mesh, ic))),
       mesh(mesh),
       bc(bc),
-      output(fs::path("output")),
-      output_step(fs::path("output") / "steps") {
+      output(fs::path(output_dir)),
+      output_step(fs::path(output_dir) / "steps") {
   set_boundary_conditions(bc);
 }
 

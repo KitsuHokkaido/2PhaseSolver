@@ -31,7 +31,7 @@ class Solver {
   fs::path output, output_step;
 
  public:
-  Solver(const Mesh& mesh, const BoundaryCondition& bc, const InitialCondition& ic);
+  Solver(const Mesh& mesh, const BoundaryCondition& bc, const InitialCondition& ic, const std::string& output_dir = "output");
   ~Solver() = default;
 
  public:

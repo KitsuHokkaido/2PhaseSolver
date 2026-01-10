@@ -293,8 +293,6 @@ double Cell::compute_interface_flux(const Grid2D<Cell>& former_grid) {
   if (!interface)
     throw std::runtime_error("This situation should necessarily lead to an interface !\n");
 
-  double interface_flux = 0;
-
   vec2d pt_probe_internal = interface->barycenter - interface->normal * dim.x;
   vec2d pt_probe_external = interface->barycenter + interface->normal * dim.x;
 
@@ -314,7 +312,7 @@ double Cell::compute_interface_flux(const Grid2D<Cell>& former_grid) {
 
   double T_facette = (lambda1 * T1 / d1 + lambda2 * T2 / d2) / (lambda1 / d1 + lambda2 / d2);
 
-  interface_flux = lambda1 * (T1 - T_facette) / d1;
+  double interface_flux = lambda1 * (T1 - T_facette) / d1;
 
   double flux_surfacique_check = -lambda2 * (T2 - T_facette) / d2;
 
