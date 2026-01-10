@@ -18,13 +18,9 @@
 
 2PhaseSolver is a 2D finite volume solver designed for two-phase flow simulations on Cartesian grids. The implementation is based on the cut-cell method with modified Arbitrary Lagrangian-Eulerian (ALE) formulation, as described in Dupuy et al. [1].
 
-### Comparison
-
 <div align="center">
 
-| Two-Phase Flow | Single-Phase Flow |
-|:--------------:|:-----------------:|
-| ![Two Phase](docs/img/two_phase.png) | ![One Phase](docs/img/one_phase.png) |
+![Two Phase](docs/img/two_phase.png) 
 
 </div>
 
