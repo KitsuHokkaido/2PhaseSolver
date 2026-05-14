@@ -28,7 +28,7 @@ target_include_directories(2PhaseSolver
 
 
 target_compile_options(2PhaseSolver PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -O3 -march=native>
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -O3 -march=native -fno-omit-frame-pointer>
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
 )
 

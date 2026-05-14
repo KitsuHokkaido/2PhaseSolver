@@ -1,7 +1,27 @@
+#include <iostream>
+
 #include <2PhaseSolver/Core.hpp>
+#include <stdexcept>
 
 int main() {
-  Mesh mesh = Mesh(vec2d(0, 0), vec2i(1, 1), vec2d(0.025, 0.025), vec2d(0.5, 0.5), 0.2625);
+  // m = 5, 8, 10, 16, 20
+  double m = 30; 
+
+  double d_p = 0.02 * 10;
+  double L = 5*d_p;
+  double delta_cart = d_p / m;
+  double center_cirle = L / 2;
+
+  std::cout << "Caractéristiques du domaine : \n" ;
+  std::cout << "Taille particule D = " << d_p << "\n";
+  std::cout << "Dimensions du domaine : (" << L << ", " << L << ")\n";
+  std::cout << "Taille d'une cellule cartésienne : " << delta_cart << "\n";
+  std::cout << "Position de la particule : (" << center_cirle << ", " << center_cirle << ")\n";
+
+  //throw std::runtime_error("Hey");
+
+  Mesh mesh = Mesh(vec2d(0, 0), vec2i(L, L), vec2d(delta_cart, delta_cart), vec2d(0.5, 0.5), d_p + delta_cart*0.3);
+  mesh.export_to_vtk("mesh");
 
   FluidProperty water = {
       .T = 20,
@@ -23,5 +43,5 @@ int main() {
                           .bottom = Side(Type::Dirichlet, 20)};
 
   Solver solver = Solver(mesh, bc, ic);
-  solver.run(3600 * 12, 10, 60, "bulle_air");
+  solver.run(3600 * 24, 100, 60, "bulle_air");
 }

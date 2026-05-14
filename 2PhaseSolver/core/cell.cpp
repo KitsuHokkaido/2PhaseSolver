@@ -299,13 +299,13 @@ double Cell::compute_interface_flux(const Grid2D<Cell>& former_grid) {
   double lambda1 = air_phase.lambda;
   double lambda2 = fluid_phase.lambda;
 
-  std::cout << "At interface [x, y] : " << centroid.x << ", " << centroid.y << "\n";
+  //std::cout << "At interface [x, y] : " << centroid.x << ", " << centroid.y << "\n";
 
   double T1 = compute_interpolation_temperature(pt_probe_internal, former_grid);
   double T2 = compute_interpolation_temperature(pt_probe_external, former_grid);
 
-  std::cout << "T1 = " << T1 << "\n";
-  std::cout << "T2 = " << T2 << "\n";
+  //std::cout << "T1 = " << T1 << "\n";
+  //std::cout << "T2 = " << T2 << "\n";
 
   double d1 = dim.x;
   double d2 = dim.x;
@@ -323,8 +323,8 @@ double Cell::compute_interface_flux(const Grid2D<Cell>& former_grid) {
 
   double power = interface_flux * interface->surface;
 
-  std::cout << "  T_interface = " << T_facette << ", Flux surfacique = " << interface_flux
-            << " W/m²" << ", Puissance = " << power << " W\n";
+  //std::cout << "  T_interface = " << T_facette << ", Flux surfacique = " << interface_flux
+  //          << " W/m²" << ", Puissance = " << power << " W\n";
 
   return power;
 }
