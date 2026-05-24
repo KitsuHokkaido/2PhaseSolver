@@ -8,6 +8,8 @@
 #include "mesh.hpp"
 #include "vec.hpp"
 
+namespace PhS {
+  
 struct FluidProperty {
   double T, lambda, rho, cp;
 };
@@ -129,3 +131,5 @@ class Cell {
                                 vec2d pt);
   bool is_point_in_triangle(vec2d pt, const std::array<vec2d, 3>& tri) const;
 };
+
+} // namespace PhS

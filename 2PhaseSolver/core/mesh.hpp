@@ -6,6 +6,8 @@
 #include "grid.hpp"
 #include "vec.hpp"
 
+namespace PhS {
+  
 class Mesh {
  private:
   const vec2i domain_size;
@@ -35,3 +37,5 @@ class Mesh {
 
   void export_circle_mesh(const std::string& filename);
 };
+
+} // namespace PhS

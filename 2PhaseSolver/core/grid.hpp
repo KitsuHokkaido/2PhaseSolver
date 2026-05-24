@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include <vector>
 
+namespace PhS {
+  
 template <typename T>
 class Grid2D {
  private:
@@ -51,3 +53,5 @@ class Grid2D {
   auto cbegin() const noexcept { return data.cbegin(); }
   auto cend() const noexcept { return data.cend(); }
 };
+
+} // namespace PhS

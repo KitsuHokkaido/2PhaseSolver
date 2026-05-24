@@ -3,6 +3,8 @@
 #include <cmath>
 #include <type_traits>
 
+namespace PhS {
+  
 template <typename T>
 concept Arithmetic = std::is_arithmetic_v<T>;
 
@@ -67,3 +69,5 @@ bool operator==(const vec2<T>& vec1, const vec2<T>& vec2) {
 using vec2f = vec2<float>;
 using vec2d = vec2<double>;
 using vec2i = vec2<int>;
+
+} // namespace PhS

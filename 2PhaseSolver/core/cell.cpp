@@ -7,6 +7,8 @@
 #include <limits>
 #include <stdexcept>
 
+namespace PhS {
+  
 Cell::Cell(vec2i centroid, const Mesh& mesh, const InitialCondition& ic)
     : centroid(centroid),
       dim(mesh.get_cell_size()),
@@ -509,3 +511,5 @@ bool Cell::is_point_in_triangle(vec2d pt, const std::array<vec2d, 3>& tri) const
 
   return (u >= 0) && (v >= 0) && (u + v <= 1);
 }
+
+} // namespace PhS

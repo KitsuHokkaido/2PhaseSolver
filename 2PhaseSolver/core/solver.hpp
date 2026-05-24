@@ -9,6 +9,8 @@ namespace fs = std::filesystem;
 #include "grid.hpp"
 #include "mesh.hpp"
 
+namespace PhS {
+  
 struct Side {
   enum class Type { Dirichlet, Neuman };
   Type type;
@@ -41,8 +43,6 @@ class Solver {
  private:
   Grid2D<Cell> generate_topological_cells(const Mesh& mesh, const InitialCondition& ic);
   void set_boundary_conditions(const BoundaryCondition& bc);
-
-  void create_env_export();
-  void export_timestep_data(int step);
-  void export_pvd_series(const std::string& series_name, int nb_step, int write_step, double dt);
 };
+
+} // namespace PhS

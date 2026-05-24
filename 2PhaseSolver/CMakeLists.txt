@@ -2,6 +2,7 @@ set(SOURCES
   core/mesh.cpp
   core/solver.cpp 
   core/cell.cpp
+  core/io.cpp
 )
 
 set(PUBLIC_HEADERS 
@@ -14,6 +15,7 @@ set(CORE_HEADERS
   core/cell.hpp
   core/mesh.hpp
   core/vec.hpp
+  core/io.hpp
 )
 
 add_library(2PhaseSolver ${SOURCES})

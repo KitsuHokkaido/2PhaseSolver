@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+namespace PhS {
 namespace fs = std::filesystem;
 
 Mesh::Mesh(vec2d origin, vec2i domain_size, vec2d cell_size, vec2d center_circle, double radius)
@@ -190,3 +191,5 @@ double Mesh::get_circle_radius() const {
 const vec2d Mesh::get_origin() const {
   return origin;
 }
+
+} // namespace PhS
